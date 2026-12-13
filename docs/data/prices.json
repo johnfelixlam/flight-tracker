@@ -6,6 +6,7 @@
     "outbound": "2027-03-17",
     "return": "2027-03-31",
     "tracked_price": 1121,
+    "tracked_kind": "preferred",
     "cheapest": {
      "price": 693,
      "airlines": [
@@ -64,6 +65,7 @@
     "outbound": "2027-03-28",
     "return": "2027-04-11",
     "tracked_price": 863,
+    "tracked_kind": "any",
     "cheapest": {
      "price": 863,
      "airlines": [
@@ -110,6 +112,7 @@
     "outbound": "2027-04-08",
     "return": "2027-04-22",
     "tracked_price": 1061,
+    "tracked_kind": "preferred",
     "cheapest": {
      "price": 939,
      "airlines": [
@@ -159,6 +162,7 @@
     "outbound": "2026-12-27",
     "return": "2027-01-10",
     "tracked_price": 2357,
+    "tracked_kind": "any",
     "cheapest": {
      "price": 2357,
      "airlines": [
@@ -239,13 +243,13 @@
      220
     ],
     "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhogEgoyMDI3LTAxLTA3KAFqBwgBEgNBTVNyBwgBEgNNVUMaIBIKMjAyNy0wMS0xNygBagcIARIDTVVDcgcIARIDQU1TQAFIAXABmAEB&tfu=EgIIAQ",
-    "options_found": 12,
+    "options_found": 13,
     "error": null
    }
   ]
  },
  "alerts": [],
- "updated": "2026-12-13T13:39+00:00",
+ "updated": "2026-12-13T15:53+00:00",
  "config": {
   "currency": "EUR",
   "trip_length_days": 14,
