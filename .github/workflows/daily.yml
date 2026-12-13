@@ -1,0 +1,34 @@
+name: Daily fare check
+
+on:
+  schedule:
+    - cron: "15 5 * * *"   # every day 05:15 UTC (06:15 Amsterdam/Munich in winter)
+  workflow_dispatch: {}     # "Run workflow" button for a manual check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fare-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check fares
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python tracker/check_prices.py
+      - name: Save results
+        run: |
+          git config user.name "fare-bot"
+          git config user.email "fare-bot@users.noreply.github.com"
+          git add docs/data/prices.json docs/data/prices.js
+          git diff --cached --quiet || git commit -m "Fare check $(date -u +%F)"
+          git push
