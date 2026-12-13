@@ -1,0 +1,19 @@
+{
+  "currency": "EUR",
+  "country": "nl",
+  "adults": 1,
+  "travel_class": "economy",
+  "trip_length_days": 14,
+  "window_days": 120,
+  "min_days_ahead": 7,
+  "max_stops": 1,
+  "drop_alert_percent": 10,
+  "preferred_airlines": ["KLM", "Air France", "Delta", "Korean Air", "Vietnam Airlines", "China Airlines", "China Eastern", "Garuda Indonesia", "Saudia", "Kenya Airways", "Aeromexico", "Air Europa", "Middle East Airlines", "Xiamen Airlines", "TAROM", "Virgin Atlantic", "Aerolineas Argentinas", "SAS", "Transavia"],
+  "routes": [
+    {"from": "AMS", "to": "BKK", "label": "Amsterdam → Bangkok"},
+    {"from": "MUC", "to": "BKK", "label": "Munich → Bangkok"},
+    {"from": "AMS", "to": "SGN", "label": "Amsterdam → Ho Chi Minh City"},
+    {"from": "MUC", "to": "SGN", "label": "Munich → Ho Chi Minh City"},
+    {"from": "AMS", "to": "MUC", "label": "Amsterdam → Munich", "trip_days": [5, 10]}
+  ]
+}

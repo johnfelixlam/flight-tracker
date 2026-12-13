@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight fare tracker</title>
+<style>
+.viz-root{color-scheme:light;--surface-0:#f6f6f4;--surface-1:#ffffff;--border:#e3e3e0;--grid:#ececea;
+  --text-primary:#191919;--text-secondary:#666666;--series-1:#257de0;--good:#008a17;--accent:#2370cd}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+  --surface-0:#111111;--surface-1:#191919;--border:#2e2e2e;--grid:#262626;--text-primary:#efefef;
+  --text-secondary:#9c9c9c;--series-1:#338ced;--good:#0aac23;--accent:#519ced}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:28px 20px 60px}
+main{max-width:1120px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:17px;margin:34px 0 12px}
+.sub{color:var(--text-secondary);margin:0 0 8px}
+.demo{background:#fff3cd;color:#5c4400;border-radius:8px;padding:8px 12px;margin:12px 0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(500px,1fr));gap:16px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.card h3{margin:0;font-size:16px}
+.stat{display:flex;gap:26px;margin:10px 0 6px;flex-wrap:wrap}
+.stat .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--text-secondary)}
+.meta{font-size:13px;color:var(--text-secondary)}
+.meta a{color:var(--accent)}
+.chart{position:relative;margin-top:8px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--text-secondary);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);
+  border-radius:8px;padding:7px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:2}
+.tip b{font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+th{color:var(--text-secondary);font-weight:600}
+.alert{background:var(--surface-1);border:1px solid var(--border);border-left:4px solid var(--good);border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:14px}
+.empty{color:var(--text-secondary);font-style:italic}
+.promo li{margin-bottom:6px}
+details summary{cursor:pointer;color:var(--text-secondary);margin-top:8px;font-size:13px}
+.range{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:14px;color:var(--text-secondary)}
+.range input{width:220px;accent-color:var(--series-1)}
+.range output{color:var(--text-primary);font-weight:600;min-width:72px}
+</style>
+</head>
+<body>
+<div class="viz-root"><main>
+  <h1>Flight fare tracker</h1>
+  <p class="sub" id="sub">Loading…</p>
+  <div id="demo"></div>
+
+  <h2>Recent alerts</h2>
+  <div id="alerts"></div>
+
+  <h2>Routes: return fares, economy, 1 adult, max 1 stop</h2>
+  <div class="range"><label for="months">Departing within</label>
+    <input type="range" id="months" min="1" max="4" step="1" value="4" list="ticks">
+    <datalist id="ticks"><option value="1"><option value="2"><option value="3"><option value="4"></datalist>
+    <output id="monthsOut">4 months</output></div>
+  <div class="grid" id="routes"></div>
+
+  <h2>Award promos</h2>
+  <div class="card promo">
+    <p class="meta" style="margin-top:0">Watching for promos from <b>AMS or MUC</b> to <b>Southeast Asia</b>.</p>
+    <ul>
+      <li><a href="https://www.flyingblue.com/en/spend/flights/rewards">Flying Blue Promo Rewards</a>: new list on the 1st of every month (Air France/KLM, via AMS or CDG).</li>
+      <li><a href="https://www.miles-and-more.com/">Miles &amp; More award deals</a>: released irregularly.</li>
+    </ul>
+    <div id="promos"></div>
+  </div>
+</main></div>
+<div class="tip" id="tip"></div>
+<script src="data/prices.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const eur = n => n == null ? "–" : "€" + Math.round(n).toLocaleString("en");
+const fmtD = s => new Date(s + "T00:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+const today = new Date().toISOString().slice(0, 10);
+const store_ = {  // remembers the slider; storage can be blocked for files opened from disk
+  get() { try { return localStorage.getItem("fareMonths"); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem("fareMonths", v); } catch (e) {} }
+};
+let months = +(store_.get() || 4), lastStore = null;
+const horizon = () => { const d = new Date(); d.setMonth(d.getMonth() + months); return d.toISOString().slice(0, 10); };
+const inRange = h => h.outbound >= today && h.outbound <= horizon();
+
+function demoData() {
+  // Synthetic numbers so the layout can be checked before the first real run.
+  const routes = [["AMS","BKK","Amsterdam → Bangkok",640],["MUC","BKK","Munich → Bangkok",690],
+                  ["AMS","SGN","Amsterdam → Ho Chi Minh City",720],["MUC","SGN","Munich → Ho Chi Minh City",760]];
+  const store = {updated: new Date().toISOString(), routes: {}, alerts: [], promos: [],
+    config: {routes: routes.map(r => ({from:r[0], to:r[1], label:r[2]}))}};
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  routes.forEach(([f,t,,base], i) => {
+    const hist = [];
+    for (let d = 40; d >= 0; d--) {
+      const c = new Date(Date.now() - d*864e5), o = new Date(c.getTime() + (7 + (d*37 + i*11) % 113)*864e5);
+      const price = Math.round(base * (0.8 + rnd()*0.5) + (o.getMonth()===3 ? 120 : 0));
+      const pref = {price, airlines: rnd() > .5 ? ["KLM"] : ["Air France","Vietnam Airlines"], stops: rnd() > .7 ? 0 : 1, via: ["CDG"]};
+      hist.push({checked: c.toISOString().slice(0,10), outbound: o.toISOString().slice(0,10),
+        return: new Date(o.getTime()+14*864e5).toISOString().slice(0,10), tracked_price: price,
+        cheapest: {...pref, price: price - Math.round(rnd()*60), airlines:["Emirates"]}, preferred: pref,
+        price_level: "typical", link: "#"});
+    }
+    store.routes[f+"-"+t] = hist;
+  });
+  store.alerts.push({date: today, route: "AMS-BKK", text: "Amsterdam → Bangkok: EUR 512 return, 14% below the 30-day average of EUR 596. KLM, direct.", link: "#"});
+  return store;
+}
+
+async function load() {
+  if (new URLSearchParams(location.search).has("demo")) {
+    $("#demo").innerHTML = '<div class="demo">Demo data: these are made-up fares to preview the layout.</div>';
+    return demoData();
+  }
+  if (window.PRICES) return window.PRICES;  // from data/prices.js (works when opened from disk)
+  try {
+    const r = await fetch("data/prices.json", {cache: "no-store"});
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+}
+
+function bestInWindow(hist) {
+  const fresh = new Date(Date.now() - 30*864e5).toISOString().slice(0,10);
+  const live = hist.filter(h => inRange(h) && h.checked >= fresh && h.tracked_price);
+  return live.reduce((a, h) => !a || h.tracked_price < a.tracked_price ? h : a, null);
+}
+
+function chart(el, hist) {
+  const pts = hist.filter(h => h.tracked_price && inRange(h)).sort((a,b) => a.outbound < b.outbound ? -1 : 1);
+  if (!pts.length) { el.innerHTML = '<p class="empty">No fares checked for departures in this period yet.</p>'; return; }
+  const W = 480, H = 170, L = 46, R = 10, T = 10, B = 24;
+  const t0 = Date.now(), t1 = new Date(horizon() + "T00:00:00").getTime() + 4*864e5;
+  const ps = pts.map(p => p.tracked_price);
+  let lo = Math.min(...ps), hi = Math.max(...ps); const pad = Math.max(30, (hi-lo)*.15);
+  lo = Math.max(0, Math.floor((lo-pad)/50)*50); hi = Math.ceil((hi+pad)/50)*50;
+  const x = d => L + (new Date(d+"T00:00:00") - t0) / (t1 - t0) * (W-L-R);
+  const y = v => T + (hi - v) / (hi - lo) * (H-T-B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Return fare by outbound date">`;
+  const step = Math.max(50, Math.ceil((hi-lo)/4/50)*50);
+  for (let v = lo; v <= hi; v += step)
+    s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">€${v}</text>`;
+  for (let m = 0; m <= months; m++) {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()+m+1); const iso = d.toISOString().slice(0,10);
+    if (x(iso) < W-R) s += `<text x="${x(iso)}" y="${H-6}" text-anchor="middle">${d.toLocaleDateString("en-GB",{month:"short"})}</text>`;
+  }
+  const best = pts.reduce((a,p) => p.tracked_price < a.tracked_price ? p : a);
+  pts.forEach((p, i) => {
+    s += `<circle cx="${x(p.outbound)}" cy="${y(p.tracked_price)}" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/>`;
+    s += `<circle class="hit" data-i="${i}" cx="${x(p.outbound)}" cy="${y(p.tracked_price)}" r="11" fill="transparent"/>`;
+  });
+  s += `<text x="${x(best.outbound)}" y="${y(best.tracked_price)+18}" text-anchor="middle" style="fill:var(--text-primary);font-weight:600">${eur(best.tracked_price)}</text></svg>`;
+  el.innerHTML = s;
+  const tip = $("#tip");
+  el.querySelectorAll(".hit").forEach(c => {
+    c.addEventListener("mouseenter", () => {
+      const p = pts[+c.dataset.i], f = p.preferred || p.cheapest || {};
+      tip.innerHTML = `<b>${eur(p.tracked_price)}</b> return<br>${fmtD(p.outbound)} → ${fmtD(p.return)}<br>${(f.airlines||[]).join(", ")} · ${f.stops===0?"direct":"1 stop"}${f.via&&f.via.length&&f.stops?" via "+f.via.join(", "):""}<br><span style="color:var(--text-secondary)">checked ${fmtD(p.checked)}</span>`;
+      tip.style.display = "block";
+    });
+    c.addEventListener("mousemove", e => { tip.style.left = (e.pageX+14)+"px"; tip.style.top = (e.pageY-10)+"px"; });
+    c.addEventListener("mouseleave", () => tip.style.display = "none");
+  });
+}
+
+const slider = $("#months"), out = $("#monthsOut");
+const label = () => months + (months === 1 ? " month" : " months");
+slider.value = months; out.textContent = label();
+slider.addEventListener("input", () => { months = +slider.value; store_.set(months); out.textContent = label(); render(lastStore); });
+load().then(render);
+
+function render(store) {
+  lastStore = store;
+  $("#routes").innerHTML = "";
+  if (!store) {
+    $("#sub").textContent = "No data yet. The first daily run will fill this page.";
+    $("#alerts").innerHTML = '<p class="empty">None yet.</p>';
+    return;
+  }
+  $("#sub").textContent = `Cheapest return trip departing in the next ${label()}. Updated ${new Date(store.updated).toLocaleString("en-GB")}. SkyTeam fares are preferred when available.`;
+  const al = (store.alerts || []).slice().reverse().slice(0, 8);
+  $("#alerts").innerHTML = al.length ? al.map(a => `<div class="alert"><span class="meta">${fmtD(a.date)}</span> · ${a.text} ${a.link?`<a href="${a.link}">Open in Google Flights</a>`:""}</div>`).join("")
+                                    : '<p class="empty">No price drops of more than 10% yet.</p>';
+  const routes = (store.config && store.config.routes) || Object.keys(store.routes).map(k => ({from:k.split("-")[0], to:k.split("-")[1], label:k}));
+  routes.forEach(rt => {
+    const hist = store.routes[rt.from+"-"+rt.to] || [];
+    const best = bestInWindow(hist), last = hist[hist.length-1];
+    const bf = best && (best.preferred || best.cheapest);
+    const card = document.createElement("div"); card.className = "card";
+    const stay = rt.trip_days ? `${rt.trip_days[0]}–${rt.trip_days[1]} day stay` : `${(store.config && store.config.trip_length_days) || 14} day stay`;
+    card.innerHTML = `<h3>${rt.label} <span class="meta" style="font-weight:400">· return, ${stay}</span></h3>
+      <div class="stat">
+        <div><div class="v">${eur(best && best.tracked_price)}</div><div class="l">best found, next ${label()}</div></div>
+        <div><div class="v">${eur(last && last.tracked_price)}</div><div class="l">latest check</div></div>
+        <div><div class="v">${eur(last && last.cheapest && last.cheapest.price)}</div><div class="l">any airline, latest</div></div>
+      </div>
+      <div class="meta">${best ? `Best: ${fmtD(best.outbound)} → ${fmtD(best.return)} · ${(bf.airlines||[]).join(", ")} · ${bf.stops===0?"direct":"1 stop"} · <a href="${best.link||"#"}">Google Flights</a>` : "Waiting for first checks."}</div>
+      <div class="chart"></div>
+      <details><summary>Recent checks (table)</summary>
+        <table><tr><th>Checked</th><th>Dates</th><th>Preferred</th><th>Any airline</th></tr>
+        ${hist.slice(-10).reverse().map(h => `<tr><td>${fmtD(h.checked)}</td><td>${fmtD(h.outbound)}–${fmtD(h.return)}</td><td>${eur(h.preferred&&h.preferred.price)}</td><td>${eur(h.cheapest&&h.cheapest.price)}</td></tr>`).join("")}
+        </table></details>`;
+    $("#routes").appendChild(card);
+    chart(card.querySelector(".chart"), hist);
+  });
+  const pr = store.promos || [];
+  $("#promos").innerHTML = pr.length ? "<h4>Matching promos found</h4><ul>" + pr.map(p => `<li>${p}</li>`).join("") + "</ul>" : "";
+}
+</script>
+</body>
+</html>
