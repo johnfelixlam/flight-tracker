@@ -170,9 +170,10 @@ def main():
     cutoff = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
 
     for idx, route in enumerate(CONFIG["routes"]):
-        key = f'{route["from"]}-{route["to"]}'
-        only = os.environ.get("ONLY_ROUTE")  # e.g. ONLY_ROUTE=AMS-MUC to test one route
-        if only and key != only:
+        # "to" may list several airports (e.g. "HND,NRT" for all of Tokyo); "key" then names the route.
+        key = route.get("key") or f'{route["from"]}-{route["to"]}'
+        only = os.environ.get("ONLY_ROUTE")  # e.g. ONLY_ROUTE=AMS-MUC,AMS-TYO to test some routes
+        if only and key not in only.split(","):
             continue
         history = [h for h in store["routes"].get(key, []) if h["checked"] >= cutoff]
         outbound = pick_outbound(today, idx)

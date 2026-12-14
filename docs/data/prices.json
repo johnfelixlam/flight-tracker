@@ -480,10 +480,116 @@
     "options_found": 12,
     "error": null
    }
+  ],
+  "BKK-TYO": [
+   {
+    "checked": "2026-12-14",
+    "outbound": "2027-01-23",
+    "return": "2027-02-06",
+    "tracked_price": 420,
+    "tracked_kind": "any",
+    "cheapest": {
+     "price": 420,
+     "airlines": [
+      "ZIPAIR Tokyo"
+     ],
+     "stops": 0,
+     "via": [],
+     "duration_min": 345,
+     "depart": "2027-01-23 23:05",
+     "flight_numbers": [
+      "ZG 56"
+     ]
+    },
+    "preferred": null,
+    "direct": {
+     "price": 420,
+     "airlines": [
+      "ZIPAIR Tokyo"
+     ],
+     "stops": 0,
+     "via": [],
+     "duration_min": 345,
+     "depart": "2027-01-23 23:05",
+     "flight_numbers": [
+      "ZG 56"
+     ]
+    },
+    "price_level": "typical",
+    "typical_range": [
+     250,
+     480
+    ],
+    "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhopEgoyMDI3LTAxLTIzKAFqBwgBEgNCS0tyBwgBEgNITkRyBwgBEgNOUlQaKRIKMjAyNy0wMi0wNigBagcIARIDSE5EagcIARIDTlJUcgcIARIDQktLQAFIAXABmAEB&tfu=EgIIAQ",
+    "options_found": 19,
+    "error": null
+   }
+  ],
+  "AMS-TYO": [
+   {
+    "checked": "2026-12-14",
+    "outbound": "2027-02-25",
+    "return": "2027-03-11",
+    "tracked_price": 776,
+    "tracked_kind": "preferred",
+    "cheapest": {
+     "price": 765,
+     "airlines": [
+      "China Southern"
+     ],
+     "stops": 1,
+     "via": [
+      "PKX"
+     ],
+     "duration_min": 2010,
+     "depart": "2027-02-25 20:35",
+     "flight_numbers": [
+      "CZ 346",
+      "CZ 647"
+     ]
+    },
+    "preferred": {
+     "price": 776,
+     "airlines": [
+      "Korean Air"
+     ],
+     "stops": 1,
+     "via": [
+      "ICN"
+     ],
+     "duration_min": 1890,
+     "depart": "2027-02-25 20:55",
+     "flight_numbers": [
+      "KE 926",
+      "KE 703"
+     ]
+    },
+    "direct": {
+     "price": 1105,
+     "airlines": [
+      "KLM"
+     ],
+     "stops": 0,
+     "via": [],
+     "duration_min": 810,
+     "depart": "2027-02-25 14:15",
+     "flight_numbers": [
+      "KL 861"
+     ]
+    },
+    "price_level": "typical",
+    "typical_range": [
+     650,
+     1050
+    ],
+    "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhopEgoyMDI3LTAyLTI1KAFqBwgBEgNBTVNyBwgBEgNITkRyBwgBEgNOUlQaKRIKMjAyNy0wMy0xMSgBagcIARIDSE5EagcIARIDTlJUcgcIARIDQU1TQAFIAXABmAEB&tfu=EgIIAQ",
+    "options_found": 10,
+    "error": null
+   }
   ]
  },
  "alerts": [],
- "updated": "2026-12-14T07:10+00:00",
+ "updated": "2026-12-14T09:13+00:00",
  "config": {
   "currency": "EUR",
   "trip_length_days": 14,
@@ -502,9 +608,10 @@
     "label": "Munich → Bangkok"
    },
    {
-    "from": "AMS",
-    "to": "SGN",
-    "label": "Amsterdam → Ho Chi Minh City"
+    "from": "BKK",
+    "to": "HND,NRT",
+    "key": "BKK-TYO",
+    "label": "Bangkok → Tokyo (Haneda/Narita)"
    },
    {
     "from": "MUC",
@@ -519,6 +626,12 @@
      5,
      10
     ]
+   },
+   {
+    "from": "AMS",
+    "to": "HND,NRT",
+    "key": "AMS-TYO",
+    "label": "Amsterdam → Tokyo (Haneda/Narita)"
    }
   ]
  }

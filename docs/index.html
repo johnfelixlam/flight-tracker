@@ -185,7 +185,7 @@ function render(store) {
                                     : '<p class="empty">No price drops of more than 10% yet.</p>';
   const routes = (store.config && store.config.routes) || Object.keys(store.routes).map(k => ({from:k.split("-")[0], to:k.split("-")[1], label:k}));
   routes.forEach(rt => {
-    const hist = store.routes[rt.from+"-"+rt.to] || [];
+    const hist = store.routes[rt.key || rt.from+"-"+rt.to] || [];
     const best = bestInWindow(hist), last = hist[hist.length-1];
     const bf = best && (best.preferred || best.cheapest);
     const card = document.createElement("div"); card.className = "card";
