@@ -7,7 +7,7 @@ below the route's 30-day average.
 
 ## Files
 - `config.json`: routes, preferred airlines, trip length, alert threshold. Edit this to change what's tracked.
-- `tracker/check_prices.py`: the daily check (5 SerpApi searches a day, ~150 a month).
+- `tracker/check_prices.py`: the daily check (AMS-BKK daily, alternating 2- and 4-week stays; other routes every 2nd day; about 105 SerpApi searches a month).
 - `.github/workflows/daily.yml`: runs the check every day at 05:15 UTC, plus a manual "Run workflow" button.
 - `docs/index.html`: the dashboard. `docs/data/prices.json` is created by the first run.
 

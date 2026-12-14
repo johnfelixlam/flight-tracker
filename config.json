@@ -10,11 +10,11 @@
   "drop_alert_percent": 10,
   "preferred_airlines": ["KLM", "Air France", "Delta", "Korean Air", "Vietnam Airlines", "China Airlines", "China Eastern", "Garuda Indonesia", "Saudia", "Kenya Airways", "Aeromexico", "Air Europa", "Middle East Airlines", "Xiamen Airlines", "TAROM", "Virgin Atlantic", "Aerolineas Argentinas", "SAS", "Transavia"],
   "routes": [
-    {"from": "AMS", "to": "BKK", "label": "Amsterdam → Bangkok"},
-    {"from": "MUC", "to": "BKK", "label": "Munich → Bangkok"},
-    {"from": "BKK", "to": "HND,NRT", "key": "BKK-TYO", "label": "Bangkok → Tokyo (Haneda/Narita)", "window": [14, 120]},
-    {"from": "MUC", "to": "SGN", "label": "Munich → Ho Chi Minh City"},
-    {"from": "AMS", "to": "MUC", "label": "Amsterdam → Munich", "trip_days": [5, 10], "window": [14, 90]},
-    {"from": "AMS", "to": "HND,NRT", "key": "AMS-TYO", "label": "Amsterdam → Tokyo (Haneda/Narita)"}
+    {"from": "AMS", "to": "BKK", "label": "Amsterdam → Bangkok", "stay_options": [14, 28]},
+    {"from": "MUC", "to": "BKK", "label": "Munich → Bangkok", "every_days": 2},
+    {"from": "BKK", "to": "HND,NRT", "key": "BKK-TYO", "label": "Bangkok → Tokyo (Haneda/Narita)", "window": [14, 120], "every_days": 2},
+    {"from": "MUC", "to": "SGN", "label": "Munich → Ho Chi Minh City", "every_days": 2},
+    {"from": "AMS", "to": "MUC", "label": "Amsterdam → Munich", "trip_days": [5, 10], "window": [14, 90], "every_days": 2},
+    {"from": "AMS", "to": "HND,NRT", "key": "AMS-TYO", "label": "Amsterdam → Tokyo (Haneda/Narita)", "every_days": 2}
   ]
 }

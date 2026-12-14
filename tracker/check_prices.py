@@ -46,20 +46,39 @@ def search_window(route) -> tuple[int, int]:
     return tuple(route.get("window") or (CONFIG["min_days_ahead"], CONFIG["window_days"]))
 
 
-def pick_outbound(today: dt.date, route_idx: int, route: dict) -> dt.date:
+def run_number(today: dt.date, route_idx: int, route: dict) -> int | None:
+    """Counts this route's runs (0, 1, 2, ...), or None if the route skips today.
+
+    "every_days": 2 checks a route every 2nd day; routes are staggered by index so the
+    daily number of searches stays even.
+    """
+    every = route.get("every_days", 1)
+    day = today.toordinal() + route_idx
+    return day // every if day % every == 0 else None
+
+
+def pick_outbound(today: dt.date, n: int, route_idx: int, route: dict) -> dt.date:
     lo, hi = search_window(route)
     span = hi - lo
-    # 37 is coprime with these spans, so every day in the window gets visited.
-    offset = lo + (today.toordinal() * 37 + route_idx * 11) % span
+    # Each run moves 37 days on (mod span); 37 is coprime with these spans, so every day gets visited.
+    offset = lo + (n * 37 + route_idx * 11) % span
     return today + dt.timedelta(days=offset)
 
 
-def trip_length(route, today: dt.date, route_idx: int) -> int:
-    """Fixed stay from config, or a stay that varies day to day within a route's "trip_days" range."""
-    if "trip_days" not in route:
-        return CONFIG["trip_length_days"]
-    lo, hi = route["trip_days"]
-    return lo + (today.toordinal() + route_idx) % (hi - lo + 1)
+def trip_length(route, n: int, route_idx: int) -> int:
+    """Stay in days: "stay_options" alternate run by run, "trip_days" [lo, hi] steps through a range,
+    otherwise the config default."""
+    if "stay_options" in route:
+        opts = route["stay_options"]
+        return opts[n % len(opts)]
+    if "trip_days" in route:
+        lo, hi = route["trip_days"]
+        return lo + (n + route_idx) % (hi - lo + 1)
+    return CONFIG["trip_length_days"]
+
+
+def stay_of(rec: dict) -> int:
+    return (dt.date.fromisoformat(rec["return"]) - dt.date.fromisoformat(rec["outbound"])).days
 
 
 def search(route, outbound: dt.date, ret: dt.date) -> dict:
@@ -138,8 +157,14 @@ def build_record(route, today, outbound, ret, data) -> dict:
     }
 
 
-def drop_alert(history, rec):
-    """Alert when today's tracked fare is > drop_alert_percent below the 30-day average."""
+def drop_alert(history, rec, by_stay=False):
+    """Alert when today's tracked fare is > drop_alert_percent below the 30-day average.
+
+    Compares like with like: SkyTeam with SkyTeam, any airline with any airline, and with
+    by_stay (routes with "stay_options") a 2-week stay only with other 2-week stays.
+    """
+    if by_stay:
+        history = [h for h in history if stay_of(h) == stay_of(rec)]
     price = rec["tracked_price"]
     if price is None:
         return None
@@ -180,9 +205,14 @@ def main():
         only = os.environ.get("ONLY_ROUTE")  # e.g. ONLY_ROUTE=AMS-MUC,AMS-TYO to test some routes
         if only and key not in only.split(","):
             continue
+        n = run_number(today, idx, route)
+        if n is None and not only:
+            print(f"{key}: not scheduled today (every {route['every_days']} days)")
+            continue
+        n = n if n is not None else today.toordinal()
         history = [h for h in store["routes"].get(key, []) if h["checked"] >= cutoff]
-        outbound = pick_outbound(today, idx, route)
-        ret = outbound + dt.timedelta(days=trip_length(route, today, idx))
+        outbound = pick_outbound(today, n, idx, route)
+        ret = outbound + dt.timedelta(days=trip_length(route, n, idx))
         try:
             data = search(route, outbound, ret)
         except Exception as e:  # keep going with the other routes
@@ -194,11 +224,11 @@ def main():
         print(f'{key} {rec["outbound"]}->{rec["return"]}: tracked {rec["tracked_price"]} '
               f'(cheapest {rec["cheapest"] and rec["cheapest"]["price"]}, {rec["options_found"]} options)')
 
-        alert = drop_alert(history, rec)
+        alert = drop_alert(history, rec, by_stay="stay_options" in route)
         if alert:
             p = rec["preferred"] or rec["cheapest"]
             body = (f'{route["label"]}: EUR {rec["tracked_price"]} return '
-                    f'({rec["outbound"]} to {rec["return"]}), {alert["drop_percent"]}% below the '
+                    f'({rec["outbound"]} to {rec["return"]}, {stay_of(rec)} days), {alert["drop_percent"]}% below the '
                     f'30-day average of EUR {alert["avg"]}. {", ".join(p["airlines"])}, '
                     f'{"direct" if p["stops"] == 0 else "1 stop via " + ", ".join(p["via"])}.')
             if alert["new_low"]:
