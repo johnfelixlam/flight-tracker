@@ -540,6 +540,10 @@
     "from": "MUC",
     "to": "BKK",
     "label": "Munich → Bangkok",
+    "stay_options": [
+     14,
+     28
+    ],
     "every_days": 2
    },
    {
