@@ -103,7 +103,8 @@ def search(route, outbound: dt.date, ret: dt.date) -> dict:
         "stops": CONFIG["max_stops"] + 1,  # SerpApi: 1 = nonstop, 2 = max 1 stop
         "api_key": key,
     }
-    if not route.get("allow_budget") and CONFIG.get("budget_airlines"):
+    # "budget_toggle" routes search everything; budget airlines are split off afterwards.
+    if not route.get("allow_budget") and not route.get("budget_toggle") and CONFIG.get("budget_airlines"):
         params["exclude_airlines"] = ",".join(CONFIG["budget_airlines"]["codes"])
     url = "https://serpapi.com/search.json?" + urllib.parse.urlencode(params)
     with urllib.request.urlopen(url, timeout=90) as r:
@@ -165,6 +166,14 @@ def build_record(route, key, today, outbound, ret, data) -> dict:
     raw = data.get("best_flights", []) + data.get("other_flights", [])
     opts = [summarize(o) for o in raw]
     insights = data.get("price_insights", {})
+    with_budget = None
+    if route.get("budget_toggle"):
+        # Keep the view including budget airlines for the dashboard switch; alerts use the one without.
+        wb_top = top_options(opts)
+        for o in wb_top:
+            o["bag"] = bag_note(o, key)
+        with_budget = {"cheapest": wb_top[0] if wb_top else None, "top": wb_top,
+                       "direct": cheapest([o for o in opts if o["stops"] == 0])}
     if not route.get("allow_budget"):
         opts = [o for o in opts if not is_budget(o)]  # second filter, in case a code was missed
     top = top_options(opts)
@@ -187,6 +196,7 @@ def build_record(route, key, today, outbound, ret, data) -> dict:
         "typical_range": insights.get("typical_price_range"),
         "link": data.get("search_metadata", {}).get("google_flights_url"),
         "options_found": len(opts),
+        "with_budget": with_budget,
         "error": data.get("error"),
     }
 

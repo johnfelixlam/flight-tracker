@@ -22,7 +22,7 @@
     {"from": "AMS", "to": "BKK", "label": "Amsterdam → Bangkok", "stay_options": [14, 28]},
     {"from": "MUC", "to": "BKK", "label": "Munich → Bangkok", "stay_options": [14, 28]},
     {"from": "AMS", "to": "HND,NRT", "key": "AMS-TYO", "label": "Amsterdam → Tokyo (Haneda/Narita)", "every_days": 2},
-    {"from": "BKK", "to": "HND,NRT", "key": "BKK-TYO", "label": "Bangkok → Tokyo (Haneda/Narita)", "window": [14, 120], "every_days": 2},
+    {"from": "BKK", "to": "HND,NRT", "key": "BKK-TYO", "label": "Bangkok → Tokyo (Haneda/Narita)", "budget_toggle": true, "window": [14, 120], "every_days": 2},
     {"from": "MUC", "to": "SGN", "label": "Munich → Ho Chi Minh City", "every_days": 2},
     {"from": "AMS", "to": "MUC", "label": "Amsterdam → Munich", "allow_budget": true, "trip_days": [5, 10], "window": [14, 90], "every_days": 2}
   ]

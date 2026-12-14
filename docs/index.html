@@ -180,7 +180,11 @@ const saved = {  // remembers choices; storage can be blocked for files opened f
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
 let months = Math.min(5, +(saved.get("fareMonths") || 5)), lastStore = null;
-const staySel = {};  // per route: selected stay length for routes with stay options
+const staySel = {};
+const budgetSel = {};  // per route: show budget airlines (routes with budget_toggle)
+// The same record seen with budget airlines included (when the search stored that view).
+const withBudget = h => h.with_budget && h.with_budget.cheapest
+  ? {...h, tracked_price: h.with_budget.cheapest.price, cheapest: h.with_budget.cheapest, top: h.with_budget.top, direct: h.with_budget.direct || h.direct} : h;  // per route: selected stay length for routes with stay options
 const horizon = () => { const d = new Date(); d.setMonth(d.getMonth() + months); return d.toISOString().slice(0, 10); };
 const inRange = h => h.outbound >= today && h.outbound <= horizon();
 const stayDays = h => Math.round((new Date(h.return) - new Date(h.outbound)) / 864e5);
@@ -285,7 +289,8 @@ function chart(el, hist, rt, sel) {
 
 function card(rt, store) {
   const key = rt.key || rt.from + "-" + rt.to;
-  const all = store.routes[key] || [];
+  const showBudget = !!(rt.budget_toggle && budgetSel[key]);
+  const all = (store.routes[key] || []).map(h => showBudget ? withBudget(h) : h);
   const groups = rt.stay_options;
   const sel = groups ? (staySel[key] || groups[0]) : null;
   const hist = groups ? all.filter(h => stayDays(h) === sel) : all;
@@ -299,6 +304,7 @@ function card(rt, store) {
   el.innerHTML = `
     <div class="card-head">
       <div><h3>${rt.label.replace(/ \(Haneda\/Narita\)/, "")}</h3><p class="kind">Return${stayTxt}</p></div>
+      ${rt.budget_toggle ? `<div class="seg" role="group" aria-label="Budget airlines" title="Budget airlines"><button data-budget="0" aria-pressed="${!showBudget}">No budget</button><button data-budget="1" aria-pressed="${showBudget}">All airlines</button></div>` : ""}
       ${groups ? `<div class="seg" role="group" aria-label="Stay length">${groups.map(g => `<button data-stay="${g}" aria-pressed="${g === sel}">${wk(g)}</button>`).join("")}</div>` : ""}
     </div>
     <div class="fares">
@@ -333,6 +339,9 @@ function card(rt, store) {
       </details>
       ${best && best.link ? `<a href="${best.link}" target="_blank" rel="noopener">Google Flights ↗</a>` : ""}
     </div>`;
+  el.querySelectorAll("[data-budget]").forEach(b => b.addEventListener("click", () => {
+    budgetSel[key] = b.dataset.budget === "1"; el.replaceWith(card(rt, store));
+  }));
   el.querySelectorAll("[data-stay]").forEach(b => b.addEventListener("click", () => {
     staySel[key] = +b.dataset.stay; el.replaceWith(card(rt, store));
   }));
