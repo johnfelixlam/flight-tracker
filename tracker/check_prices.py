@@ -117,14 +117,23 @@ def summarize(option: dict) -> dict:
         "stops": max(len(legs) - 1, 0),
         "via": [l.get("id") for l in option.get("layovers", [])],
         "duration_min": option.get("total_duration"),
-        "depart": legs[0]["departure_airport"].get("time") if legs else None,
+        "depart": legs[0].get("departure_airport", {}).get("time") if legs else None,
         "flight_numbers": [l.get("flight_number") for l in legs],
     }
 
 
-def is_preferred(opt: dict) -> bool:
-    pref = {a.lower() for a in CONFIG["preferred_airlines"]}
-    return bool(opt["airlines"]) and all(a.lower() in pref for a in opt["airlines"])
+def bag_note(opt: dict, key: str) -> dict | None:
+    """Google's data doesn't say whether a checked bag is included. "bag_extra" rules in
+    config.json mark airlines/routes that usually sell bagless fares, with an estimated fee."""
+    if not opt:
+        return None
+    airlines = {a.lower() for a in opt["airlines"]}
+    for rule in CONFIG.get("bag_extra", []):
+        if rule.get("routes") and key not in rule["routes"]:
+            continue
+        if airlines & {a.lower() for a in rule["airlines"]}:
+            return {"likely_extra": True, "fee_est_return": rule["fee_return_eur"]}
+    return None
 
 
 def cheapest(options):
@@ -132,22 +141,21 @@ def cheapest(options):
     return min(priced, key=lambda o: o["price"]) if priced else None
 
 
-def build_record(route, today, outbound, ret, data) -> dict:
+def build_record(route, key, today, outbound, ret, data) -> dict:
     raw = data.get("best_flights", []) + data.get("other_flights", [])
     opts = [summarize(o) for o in raw]
     insights = data.get("price_insights", {})
     best = cheapest(opts)
-    pref = cheapest([o for o in opts if is_preferred(o)])
     direct = cheapest([o for o in opts if o["stops"] == 0])
-    tracked = pref or best
+    for o in (best, direct):
+        if o:
+            o["bag"] = bag_note(o, key)
     return {
         "checked": today.isoformat(),
         "outbound": outbound.isoformat(),
         "return": ret.isoformat(),
-        "tracked_price": tracked["price"] if tracked else None,
-        "tracked_kind": "preferred" if pref else "any",
+        "tracked_price": best["price"] if best else None,  # cheapest fare, any airline
         "cheapest": best,
-        "preferred": pref,
         "direct": direct,
         "price_level": insights.get("price_level"),
         "typical_range": insights.get("typical_price_range"),
@@ -160,8 +168,7 @@ def build_record(route, today, outbound, ret, data) -> dict:
 def drop_alert(history, rec, by_stay=False):
     """Alert when today's tracked fare is > drop_alert_percent below the 30-day average.
 
-    Compares like with like: SkyTeam with SkyTeam, any airline with any airline, and with
-    by_stay (routes with "stay_options") a 2-week stay only with other 2-week stays.
+    With by_stay (routes with "stay_options") a 2-week stay is only compared with other 2-week stays.
     """
     if by_stay:
         history = [h for h in history if stay_of(h) == stay_of(rec)]
@@ -170,8 +177,7 @@ def drop_alert(history, rec, by_stay=False):
         return None
     since = (dt.date.fromisoformat(rec["checked"]) - dt.timedelta(days=30)).isoformat()
     prior = [h["tracked_price"] for h in history
-             if h["checked"] >= since and h["checked"] != rec["checked"] and h["tracked_price"]
-             and h.get("tracked_kind", "preferred" if h.get("preferred") else "any") == rec["tracked_kind"]]
+             if h["checked"] >= since and h["checked"] != rec["checked"] and h["tracked_price"]]
     if len(prior) < 3:
         return None
     avg = statistics.mean(prior)
@@ -199,6 +205,14 @@ def main():
     store = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else {"routes": {}, "alerts": []}
     cutoff = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
 
+    # Older records tracked the SkyTeam fare when there was one; track the cheapest fare everywhere.
+    for hist in store["routes"].values():
+        for h in hist:
+            if h.get("cheapest") and h["cheapest"].get("price"):
+                h["tracked_price"] = h["cheapest"]["price"]
+            h.pop("tracked_kind", None)
+            h.pop("preferred", None)
+
     for idx, route in enumerate(CONFIG["routes"]):
         # "to" may list several airports (e.g. "HND,NRT" for all of Tokyo); "key" then names the route.
         key = route.get("key") or f'{route["from"]}-{route["to"]}'
@@ -218,7 +232,7 @@ def main():
         except Exception as e:  # keep going with the other routes
             print(f"{key}: search failed: {e}")
             continue
-        rec = build_record(route, today, outbound, ret, data)
+        rec = build_record(route, key, today, outbound, ret, data)
         history = [h for h in history if h["checked"] != rec["checked"]] + [rec]
         store["routes"][key] = history
         print(f'{key} {rec["outbound"]}->{rec["return"]}: tracked {rec["tracked_price"]} '
@@ -226,13 +240,15 @@ def main():
 
         alert = drop_alert(history, rec, by_stay="stay_options" in route)
         if alert:
-            p = rec["preferred"] or rec["cheapest"]
+            p = rec["cheapest"]
             body = (f'{route["label"]}: EUR {rec["tracked_price"]} return '
                     f'({rec["outbound"]} to {rec["return"]}, {stay_of(rec)} days), {alert["drop_percent"]}% below the '
                     f'30-day average of EUR {alert["avg"]}. {", ".join(p["airlines"])}, '
                     f'{"direct" if p["stops"] == 0 else "1 stop via " + ", ".join(p["via"])}.')
             if alert["new_low"]:
                 body += " Lowest seen so far."
+            if p.get("bag"):
+                body += f' Checked bag probably extra (about EUR {p["bag"]["fee_est_return"]} return).'
             store["alerts"].append({"date": today.isoformat(), "route": key, "text": body, "link": rec["link"]})
             notify(f'Fare drop {key}: EUR {rec["tracked_price"]}', body, rec["link"])
 

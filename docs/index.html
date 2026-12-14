@@ -65,7 +65,7 @@ details summary{cursor:pointer;color:var(--text-secondary);margin-top:8px;font-s
 
   <h2>Award promos</h2>
   <div class="card promo">
-    <p class="meta" style="margin-top:0">Watching for promos from <b>AMS or MUC</b> to <b>Southeast Asia</b>.</p>
+    <p class="meta" style="margin-top:0">Watching for promos from <b>AMS or MUC</b> to <b>Southeast Asia</b>, and valuing Flying Blue promos against cash fares (alert at <b>1.5 ct per mile</b> or more). Results are in promo-checker/promo-log.md on your Mac.</p>
     <ul>
       <li><a href="https://www.flyingblue.com/en/spend/flights/rewards">Flying Blue Promo Rewards</a>: new list on the 1st of every month (Air France/KLM, via AMS or CDG).</li>
       <li><a href="https://www.miles-and-more.com/">Miles &amp; More award deals</a>: released irregularly.</li>
@@ -103,7 +103,7 @@ function demoData() {
       const pref = {price, airlines: rnd() > .5 ? ["KLM"] : ["Air France","Vietnam Airlines"], stops: rnd() > .7 ? 0 : 1, via: ["CDG"]};
       hist.push({checked: c.toISOString().slice(0,10), outbound: o.toISOString().slice(0,10),
         return: new Date(o.getTime()+14*864e5).toISOString().slice(0,10), tracked_price: price,
-        cheapest: {...pref, price: price - Math.round(rnd()*60), airlines:["Emirates"]}, preferred: pref,
+        cheapest: {...pref, bag: rnd() > .7 ? {likely_extra: true, fee_est_return: 90} : null}, direct: pref.stops === 0 ? pref : null,
         price_level: "typical", link: "#"});
     }
     store.routes[f+"-"+t] = hist;
@@ -126,6 +126,7 @@ async function load() {
 
 const stayDays = h => Math.round((new Date(h.return) - new Date(h.outbound)) / 864e5);
 const weeks = d => d % 7 === 0 ? (d / 7) + (d === 7 ? " week" : " weeks") : d + " days";
+const bagTxt = f => f && f.bag ? `🧳 checked bag probably extra (≈€${f.bag.fee_est_return} return)` : "";
 const SERIES = ["var(--series-1)", "var(--series-2)"];
 
 function bestInWindow(hist) {
@@ -167,8 +168,8 @@ function chart(el, hist, rt) {
   const tip = $("#tip");
   el.querySelectorAll(".hit").forEach(c => {
     c.addEventListener("mouseenter", () => {
-      const p = pts[+c.dataset.i], f = p.preferred || p.cheapest || {};
-      tip.innerHTML = `<b>${eur(p.tracked_price)}</b> return<br>${fmtD(p.outbound)} → ${fmtD(p.return)} (${weeks(stayDays(p))})<br>${(f.airlines||[]).join(", ")} · ${f.stops===0?"direct":"1 stop"}${f.via&&f.via.length&&f.stops?" via "+f.via.join(", "):""}<br><span style="color:var(--text-secondary)">checked ${fmtD(p.checked)}</span>`;
+      const p = pts[+c.dataset.i], f = p.cheapest || {};
+      tip.innerHTML = `<b>${eur(p.tracked_price)}</b> return<br>${fmtD(p.outbound)} → ${fmtD(p.return)} (${weeks(stayDays(p))})<br>${(f.airlines||[]).join(", ")} · ${f.stops===0?"direct":"1 stop"}${f.via&&f.via.length&&f.stops?" via "+f.via.join(", "):""}${bagTxt(f) ? "<br>" + bagTxt(f) : ""}<br><span style="color:var(--text-secondary)">checked ${fmtD(p.checked)}</span>`;
       tip.style.display = "block";
     });
     c.addEventListener("mousemove", e => { tip.style.left = (e.pageX+14)+"px"; tip.style.top = (e.pageY-10)+"px"; });
@@ -190,7 +191,7 @@ function render(store) {
     $("#alerts").innerHTML = '<p class="empty">None yet.</p>';
     return;
   }
-  $("#sub").textContent = `Cheapest return trip departing in the next ${label()}. Updated ${new Date(store.updated).toLocaleString("en-GB")}. SkyTeam fares are preferred when available.`;
+  $("#sub").textContent = `Cheapest return trip on any airline, departing in the next ${label()}. Updated ${new Date(store.updated).toLocaleString("en-GB")}. 🧳 marks fares where a checked bag is probably extra.`;
   const al = (store.alerts || []).slice().reverse().slice(0, 8);
   $("#alerts").innerHTML = al.length ? al.map(a => `<div class="alert"><span class="meta">${fmtD(a.date)}</span> · ${a.text} ${a.link?`<a href="${a.link}">Open in Google Flights</a>`:""}</div>`).join("")
                                     : '<p class="empty">No price drops of more than 10% yet.</p>';
@@ -198,7 +199,7 @@ function render(store) {
   routes.forEach(rt => {
     const hist = store.routes[rt.key || rt.from+"-"+rt.to] || [];
     const best = bestInWindow(hist), last = hist[hist.length-1];
-    const bf = best && (best.preferred || best.cheapest);
+    const bf = best && best.cheapest;
     const card = document.createElement("div"); card.className = "card";
     const win = r => { const w = r.window || [(store.config && store.config.min_days_ahead) || 21, (store.config && store.config.window_days) || 150]; const f = d => d < 30 ? Math.round(d / 7) + " wk" : Math.round(d / 30) + " mo"; return f(w[0]) + "–" + f(w[1]) + " ahead"; };
     const stay = rt.stay_options ? (rt.stay_options.every(d => d % 7 === 0) ? rt.stay_options.map(d => d / 7).join(" or ") + " week stay" : rt.stay_options.join(" or ") + " day stay")
@@ -213,13 +214,13 @@ function render(store) {
       <div class="stat">
         ${bestTiles}
         <div><div class="v">${eur(last && last.tracked_price)}</div><div class="l">latest check</div></div>
-        <div><div class="v">${eur(last && last.cheapest && last.cheapest.price)}</div><div class="l">any airline, latest</div></div>
+        <div><div class="v">${eur(last && last.direct && last.direct.price)}</div><div class="l">direct, latest</div></div>
       </div>
-      <div class="meta">${best ? `Best: ${fmtD(best.outbound)} → ${fmtD(best.return)} (${weeks(stayDays(best))}) · ${(bf.airlines||[]).join(", ")} · ${bf.stops===0?"direct":"1 stop"} · <a href="${best.link||"#"}">Google Flights</a>` : "Waiting for first checks."}</div>
+      <div class="meta">${best ? `Best: ${fmtD(best.outbound)} → ${fmtD(best.return)} (${weeks(stayDays(best))}) · ${(bf.airlines||[]).join(", ")} · ${bf.stops===0?"direct":"1 stop"} · <a href="${best.link||"#"}">Google Flights</a>${bagTxt(bf) ? " · " + bagTxt(bf) : ""}` : "Waiting for first checks."}</div>
       <div class="chart"></div>
       <details><summary>Recent checks (table)</summary>
-        <table><tr><th>Checked</th><th>Dates</th><th>Stay</th><th>Preferred</th><th>Any airline</th></tr>
-        ${hist.slice(-10).reverse().map(h => `<tr><td>${fmtD(h.checked)}</td><td>${fmtD(h.outbound)}–${fmtD(h.return)}</td><td>${weeks(stayDays(h))}</td><td>${eur(h.preferred&&h.preferred.price)}</td><td>${eur(h.cheapest&&h.cheapest.price)}</td></tr>`).join("")}
+        <table><tr><th>Checked</th><th>Dates</th><th>Stay</th><th>Cheapest</th><th>Airline</th><th>Direct</th></tr>
+        ${hist.slice(-10).reverse().map(h => `<tr><td>${fmtD(h.checked)}</td><td>${fmtD(h.outbound)}–${fmtD(h.return)}</td><td>${weeks(stayDays(h))}</td><td>${eur(h.cheapest&&h.cheapest.price)}${h.cheapest&&h.cheapest.bag?" 🧳":""}</td><td>${h.cheapest?(h.cheapest.airlines||[]).join(", "):"–"}</td><td>${eur(h.direct&&h.direct.price)}</td></tr>`).join("")}
         </table></details>`;
     $("#routes").appendChild(card);
     chart(card.querySelector(".chart"), hist, rt);

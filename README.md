@@ -1,7 +1,7 @@
 # Flight fare tracker
 
-Daily check of return economy fares (~14 days, next 4 months, max 1 stop, SkyTeam preferred) for
-AMS/MUC → BKK/SGN, plus AMS ⇄ MUC with a 5–10 day stay, using SerpApi's Google Flights engine. Runs on GitHub Actions, shows a
+Daily check of return economy fares (max 1 stop) for
+AMS/MUC → Bangkok, Munich → Ho Chi Minh City, Bangkok/Amsterdam → Tokyo and AMS ⇄ MUC, cheapest fare on any airline, using SerpApi's Google Flights engine. Runs on GitHub Actions, shows a
 dashboard on GitHub Pages, and pushes alerts to your phone with ntfy when a fare is more than 10%
 below the route's 30-day average.
 

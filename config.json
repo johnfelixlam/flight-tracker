@@ -8,7 +8,11 @@
   "min_days_ahead": 21,
   "max_stops": 1,
   "drop_alert_percent": 10,
-  "preferred_airlines": ["KLM", "Air France", "Delta", "Korean Air", "Vietnam Airlines", "China Airlines", "China Eastern", "Garuda Indonesia", "Saudia", "Kenya Airways", "Aeromexico", "Air Europa", "Middle East Airlines", "Xiamen Airlines", "TAROM", "Virgin Atlantic", "Aerolineas Argentinas", "SAS", "Transavia"],
+  "bag_extra_note": "Estimates. Google doesn't say if a checked bag is included; these airlines usually sell bagless fares on these routes. fee_return_eur = one 23 kg bag, both directions.",
+  "bag_extra": [
+    {"airlines": ["KLM", "Air France", "Lufthansa", "Transavia", "Eurowings", "easyJet", "Vueling"], "routes": ["AMS-MUC"], "fee_return_eur": 70},
+    {"airlines": ["ZIPAIR Tokyo", "AirAsia X", "Thai AirAsia X", "Scoot", "Jetstar", "Jetstar Japan", "Peach", "IndiGo"], "fee_return_eur": 90}
+  ],
   "routes": [
     {"from": "AMS", "to": "BKK", "label": "Amsterdam → Bangkok", "stay_options": [14, 28]},
     {"from": "MUC", "to": "BKK", "label": "Munich → Bangkok", "every_days": 2},
