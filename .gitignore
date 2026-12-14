@@ -1,0 +1,7 @@
+secrets/
+logs/
+local/
+.env
+*.key
+__pycache__/
+.DS_Store
