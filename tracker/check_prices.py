@@ -41,10 +41,15 @@ CLASS_CODES = {"economy": 1, "premium": 2, "business": 3, "first": 4}
 KEEP_DAYS = 365
 
 
-def pick_outbound(today: dt.date, route_idx: int) -> dt.date:
-    lo = CONFIG["min_days_ahead"]
-    span = CONFIG["window_days"] - lo
-    # 37 is coprime with typical spans, so every offset in the window is visited.
+def search_window(route) -> tuple[int, int]:
+    """Days ahead to search: the route's own "window" [min, max], else the config default."""
+    return tuple(route.get("window") or (CONFIG["min_days_ahead"], CONFIG["window_days"]))
+
+
+def pick_outbound(today: dt.date, route_idx: int, route: dict) -> dt.date:
+    lo, hi = search_window(route)
+    span = hi - lo
+    # 37 is coprime with these spans, so every day in the window gets visited.
     offset = lo + (today.toordinal() * 37 + route_idx * 11) % span
     return today + dt.timedelta(days=offset)
 
@@ -176,7 +181,7 @@ def main():
         if only and key not in only.split(","):
             continue
         history = [h for h in store["routes"].get(key, []) if h["checked"] >= cutoff]
-        outbound = pick_outbound(today, idx)
+        outbound = pick_outbound(today, idx, route)
         ret = outbound + dt.timedelta(days=trip_length(route, today, idx))
         try:
             data = search(route, outbound, ret)
@@ -203,7 +208,7 @@ def main():
 
     store["alerts"] = [a for a in store["alerts"] if a["date"] >= cutoff][-200:]
     store["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
-    store["config"] = {k: CONFIG[k] for k in ("currency", "trip_length_days", "window_days", "max_stops",
+    store["config"] = {k: CONFIG[k] for k in ("currency", "trip_length_days", "window_days", "min_days_ahead", "max_stops",
                                                "drop_alert_percent", "routes")}
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     DATA_FILE.write_text(json.dumps(store, indent=1, ensure_ascii=False))

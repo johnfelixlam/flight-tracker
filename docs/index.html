@@ -56,9 +56,9 @@ details summary{cursor:pointer;color:var(--text-secondary);margin-top:8px;font-s
 
   <h2>Routes: return fares, economy, 1 adult, max 1 stop</h2>
   <div class="range"><label for="months">Departing within</label>
-    <input type="range" id="months" min="1" max="4" step="1" value="4" list="ticks">
-    <datalist id="ticks"><option value="1"><option value="2"><option value="3"><option value="4"></datalist>
-    <output id="monthsOut">4 months</output></div>
+    <input type="range" id="months" min="1" max="5" step="1" value="5" list="ticks">
+    <datalist id="ticks"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"></datalist>
+    <output id="monthsOut">5 months</output></div>
   <div class="grid" id="routes"></div>
 
   <h2>Award promos</h2>
@@ -82,7 +82,7 @@ const store_ = {  // remembers the slider; storage can be blocked for files open
   get() { try { return localStorage.getItem("fareMonths"); } catch (e) { return null; } },
   set(v) { try { localStorage.setItem("fareMonths", v); } catch (e) {} }
 };
-let months = +(store_.get() || 4), lastStore = null;
+let months = Math.min(5, +(store_.get() || 5)), lastStore = null;
 const horizon = () => { const d = new Date(); d.setMonth(d.getMonth() + months); return d.toISOString().slice(0, 10); };
 const inRange = h => h.outbound >= today && h.outbound <= horizon();
 
@@ -189,8 +189,9 @@ function render(store) {
     const best = bestInWindow(hist), last = hist[hist.length-1];
     const bf = best && (best.preferred || best.cheapest);
     const card = document.createElement("div"); card.className = "card";
+    const win = r => { const w = r.window || [(store.config && store.config.min_days_ahead) || 21, (store.config && store.config.window_days) || 150]; const f = d => d < 30 ? Math.round(d / 7) + " wk" : Math.round(d / 30) + " mo"; return f(w[0]) + "–" + f(w[1]) + " ahead"; };
     const stay = rt.trip_days ? `${rt.trip_days[0]}–${rt.trip_days[1]} day stay` : `${(store.config && store.config.trip_length_days) || 14} day stay`;
-    card.innerHTML = `<h3>${rt.label} <span class="meta" style="font-weight:400">· return, ${stay}</span></h3>
+    card.innerHTML = `<h3>${rt.label} <span class="meta" style="font-weight:400">· return, ${stay}, searching ${win(rt)}</span></h3>
       <div class="stat">
         <div><div class="v">${eur(best && best.tracked_price)}</div><div class="l">best found, next ${label()}</div></div>
         <div><div class="v">${eur(last && last.tracked_price)}</div><div class="l">latest check</div></div>
