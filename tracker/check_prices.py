@@ -103,6 +103,8 @@ def search(route, outbound: dt.date, ret: dt.date) -> dict:
         "stops": CONFIG["max_stops"] + 1,  # SerpApi: 1 = nonstop, 2 = max 1 stop
         "api_key": key,
     }
+    if not route.get("allow_budget") and CONFIG.get("budget_airlines"):
+        params["exclude_airlines"] = ",".join(CONFIG["budget_airlines"]["codes"])
     url = "https://serpapi.com/search.json?" + urllib.parse.urlencode(params)
     with urllib.request.urlopen(url, timeout=90) as r:
         return json.load(r)
@@ -141,11 +143,34 @@ def cheapest(options):
     return min(priced, key=lambda o: o["price"]) if priced else None
 
 
+def is_budget(opt: dict) -> bool:
+    names = {n.lower() for n in CONFIG.get("budget_airlines", {}).get("names", [])}
+    return any(a.lower() in names for a in opt["airlines"])
+
+
+def top_options(opts, n=5):
+    """The n cheapest distinct itineraries (same price + same flights counted once)."""
+    seen, out = set(), []
+    for o in sorted((o for o in opts if isinstance(o.get("price"), (int, float))), key=lambda o: o["price"]):
+        sig = (o["price"], tuple(o["flight_numbers"]))
+        if sig not in seen:
+            seen.add(sig)
+            out.append(o)
+        if len(out) == n:
+            break
+    return out
+
+
 def build_record(route, key, today, outbound, ret, data) -> dict:
     raw = data.get("best_flights", []) + data.get("other_flights", [])
     opts = [summarize(o) for o in raw]
     insights = data.get("price_insights", {})
-    best = cheapest(opts)
+    if not route.get("allow_budget"):
+        opts = [o for o in opts if not is_budget(o)]  # second filter, in case a code was missed
+    top = top_options(opts)
+    for o in top:
+        o["bag"] = bag_note(o, key)
+    best = top[0] if top else None
     direct = cheapest([o for o in opts if o["stops"] == 0])
     for o in (best, direct):
         if o:
@@ -156,6 +181,7 @@ def build_record(route, key, today, outbound, ret, data) -> dict:
         "return": ret.isoformat(),
         "tracked_price": best["price"] if best else None,  # cheapest fare, any airline
         "cheapest": best,
+        "top": top,
         "direct": direct,
         "price_level": insights.get("price_level"),
         "typical_range": insights.get("typical_price_range"),

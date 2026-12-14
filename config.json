@@ -13,12 +13,17 @@
     {"airlines": ["KLM", "Air France", "Lufthansa", "Transavia", "Eurowings", "easyJet", "Vueling"], "routes": ["AMS-MUC"], "fee_return_eur": 70},
     {"airlines": ["ZIPAIR Tokyo", "AirAsia X", "Thai AirAsia X", "Scoot", "Jetstar", "Jetstar Japan", "Peach", "IndiGo"], "fee_return_eur": 90}
   ],
+  "budget_airlines_note": "Excluded on every route except those with \"allow_budget\": true. codes go to Google Flights; names are a second filter on the results.",
+  "budget_airlines": {
+    "codes": ["ZG", "D7", "XJ", "FD", "AK", "TR", "JQ", "GK", "MM", "6E", "N0", "BF", "VJ", "5J", "FZ", "G9", "SL", "DJ", "UO", "9C", "IT", "TW", "7C", "LJ", "RS", "BX", "ZE", "DD", "VZ", "JT", "W6", "PC", "HB"],
+    "names": ["ZIPAIR Tokyo", "AirAsia X", "Thai AirAsia X", "Thai AirAsia", "AirAsia", "Scoot", "Jetstar", "Jetstar Japan", "Peach", "IndiGo", "Norse Atlantic Airways", "French bee", "VietJet", "Vietjet", "Cebu Pacific", "flydubai", "Air Arabia", "Thai Lion Air", "AirAsia Japan", "Hong Kong Express", "HK Express", "Spring Airlines", "Tigerair Taiwan", "T'way Air", "Jeju Air", "Jin Air", "Air Seoul", "Air Busan", "Eastar Jet", "Nok Air", "Thai Vietjet", "Thai VietJet Air", "Lion Air", "Wizz Air", "Pegasus", "Greater Bay Airlines"]
+  },
   "routes": [
     {"from": "AMS", "to": "BKK", "label": "Amsterdam → Bangkok", "stay_options": [14, 28]},
     {"from": "MUC", "to": "BKK", "label": "Munich → Bangkok", "every_days": 2},
     {"from": "AMS", "to": "HND,NRT", "key": "AMS-TYO", "label": "Amsterdam → Tokyo (Haneda/Narita)", "every_days": 2},
     {"from": "BKK", "to": "HND,NRT", "key": "BKK-TYO", "label": "Bangkok → Tokyo (Haneda/Narita)", "window": [14, 120], "every_days": 2},
     {"from": "MUC", "to": "SGN", "label": "Munich → Ho Chi Minh City", "every_days": 2},
-    {"from": "AMS", "to": "MUC", "label": "Amsterdam → Munich", "trip_days": [5, 10], "window": [14, 90], "every_days": 2}
+    {"from": "AMS", "to": "MUC", "label": "Amsterdam → Munich", "allow_budget": true, "trip_days": [5, 10], "window": [14, 90], "every_days": 2}
   ]
 }
