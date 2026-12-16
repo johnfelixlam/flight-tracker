@@ -8,6 +8,7 @@
   "min_days_ahead": 21,
   "max_stops": 1,
   "drop_alert_percent": 10,
+  "update_every_days": 3,
   "bag_extra_note": "Estimates. Google doesn't say if a checked bag is included; these airlines usually sell bagless fares on these routes. fee_return_eur = one 23 kg bag, both directions.",
   "bag_extra": [
     {"airlines": ["KLM", "Air France", "Lufthansa", "Transavia", "Eurowings", "easyJet", "Vueling"], "routes": ["AMS-MUC"], "fee_return_eur": 70},

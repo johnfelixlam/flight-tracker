@@ -223,17 +223,47 @@ def drop_alert(history, rec, by_stay=False):
     return None
 
 
-def notify(title: str, body: str, link: str | None):
+def notify(title: str, body: str, link: str | None, tags: str = "airplane,chart_with_downwards_trend"):
     topic = secret("NTFY_TOPIC", "ntfy-topic.txt")
     if not topic:
         print("(no NTFY_TOPIC, alert not pushed)")
         return
     req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"), method="POST")
     req.add_header("Title", title.encode("ascii", "replace").decode())
-    req.add_header("Tags", "airplane,chart_with_downwards_trend")
+    req.add_header("Tags", tags)
     if link:
         req.add_header("Click", link)
     urllib.request.urlopen(req, timeout=30)
+
+
+def serpapi_usage() -> str:
+    """Searches used/left this month. Reading the account page costs no search."""
+    key = secret("SERPAPI_KEY", "serpapi-key.txt")
+    try:
+        url = "https://serpapi.com/account.json?" + urllib.parse.urlencode({"api_key": key})
+        a = json.load(urllib.request.urlopen(url, timeout=30))
+        return f'SerpApi: {a["this_month_usage"]} of {a["searches_per_month"]} searches used, {a["total_searches_left"]} left.'
+    except Exception as e:
+        return f"SerpApi usage unavailable ({type(e).__name__})."
+
+
+def status_update(store, today: dt.date) -> str:
+    """Short summary: per route the best fare found in the last few days, against the 30-day low."""
+    days = CONFIG.get("update_every_days", 3)
+    since = (today - dt.timedelta(days=days - 1)).isoformat()
+    lines = []
+    for route in CONFIG["routes"]:
+        key = route.get("key") or f'{route["from"]}-{route["to"]}'
+        hist = [h for h in store["routes"].get(key, []) if h.get("tracked_price")]
+        recent = [h for h in hist if h["checked"] >= since]
+        if not recent:
+            continue
+        b = min(recent, key=lambda h: h["tracked_price"])
+        low = min(h["tracked_price"] for h in hist)
+        d = dt.date.fromisoformat(b["outbound"]).strftime("%-d %b")
+        mark = " (30-day low)" if b["tracked_price"] <= low else f" (low {low})"
+        lines.append(f'{key}: EUR {b["tracked_price"]} from {d}, {stay_of(b)}d{mark}')
+    return "\n".join(lines + [serpapi_usage()])
 
 
 def main():
@@ -292,6 +322,14 @@ def main():
     store["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
     store["config"] = {k: CONFIG[k] for k in ("currency", "trip_length_days", "window_days", "min_days_ahead", "max_stops",
                                                "drop_alert_percent", "routes")}
+    # Every few days (and only on the full scheduled run): one push with the best fares and search usage.
+    every = CONFIG.get("update_every_days", 3)
+    if os.environ.get("SEND_UPDATE") or (every and not os.environ.get("ONLY_ROUTE") and today.toordinal() % every == 0):
+        body = status_update(store, today)
+        print("Update:\n" + body)
+        if not os.environ.get("DRY_RUN"):
+            notify(f"Fares, last {every} days", body, "https://johnfelixlam.github.io/flight-tracker/", "airplane,bar_chart")
+
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     DATA_FILE.write_text(json.dumps(store, indent=1, ensure_ascii=False))
     # Same data as a script, so the dashboard also works when opened straight from disk.
