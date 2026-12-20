@@ -181,7 +181,12 @@ const saved = {  // remembers choices; storage can be blocked for files opened f
 };
 let months = Math.min(5, +(saved.get("fareMonths") || 5)), lastStore = null;
 const staySel = {};
-const budgetSel = {};  // per route: show budget airlines (routes with budget_toggle)
+const budgetSel = {};
+const directSel = {};  // per route: direct flights only (routes with direct_toggle)
+// The same record seen as direct-only: its best direct fare, or no price when the check found none.
+const directOnly = h => h.direct
+  ? {...h, tracked_price: h.direct.price, cheapest: h.direct, top: [h.direct, ...(h.top || []).filter(o => o.stops === 0 && o.price !== h.direct.price)]}
+  : {...h, tracked_price: null, cheapest: null, top: []};  // per route: show budget airlines (routes with budget_toggle)
 // The same record seen with budget airlines included (when the search stored that view).
 const withBudget = h => h.with_budget && h.with_budget.cheapest
   ? {...h, tracked_price: h.with_budget.cheapest.price, cheapest: h.with_budget.cheapest, top: h.with_budget.top, direct: h.with_budget.direct || h.direct} : h;  // per route: selected stay length for routes with stay options
@@ -290,7 +295,11 @@ function chart(el, hist, rt, sel) {
 function card(rt, store) {
   const key = rt.key || rt.from + "-" + rt.to;
   const showBudget = !!(rt.budget_toggle && budgetSel[key]);
-  const all = (store.routes[key] || []).map(h => showBudget ? withBudget(h) : h);
+  const showDirect = !!(rt.direct_toggle && directSel[key]);
+  // In the direct view, add the route's own nonstop-only searches (they're on days the direct flight operates).
+  const extra = showDirect && rt.direct_route ? (store.routes[rt.direct_route] || []) : [];
+  const all = [...(store.routes[key] || []), ...extra].sort((a, b) => a.checked < b.checked ? -1 : a.checked > b.checked ? 1 : 0)
+    .map(h => showBudget ? withBudget(h) : h).map(h => showDirect ? directOnly(h) : h);
   const groups = rt.stay_options;
   const sel = groups ? (staySel[key] || groups[0]) : null;
   const hist = groups ? all.filter(h => stayDays(h) === sel) : all;
@@ -305,17 +314,18 @@ function card(rt, store) {
     <div class="card-head">
       <div><h3>${rt.label.replace(/ \(Haneda\/Narita\)/, "")}</h3><p class="kind">Return${stayTxt}</p></div>
       ${rt.budget_toggle ? `<div class="seg" role="group" aria-label="Budget airlines" title="Budget airlines"><button data-budget="0" aria-pressed="${!showBudget}">No budget</button><button data-budget="1" aria-pressed="${showBudget}">All airlines</button></div>` : ""}
+      ${rt.direct_toggle ? `<div class="seg" role="group" aria-label="Stops"><button data-direct="0" aria-pressed="${!showDirect}">All flights</button><button data-direct="1" aria-pressed="${showDirect}">Direct only</button></div>` : ""}
       ${groups ? `<div class="seg" role="group" aria-label="Stay length">${groups.map(g => `<button data-stay="${g}" aria-pressed="${g === sel}">${wk(g)}</button>`).join("")}</div>` : ""}
     </div>
     <div class="fares">
       <div class="fare">
-        <div class="price"><span class="v">${eur(best && best.tracked_price)}</span><span class="l">best fare</span></div>
-        <div class="trip">${best ? `<b>${fmtD(best.outbound)} – ${fmtD(best.return)}</b><br>${(c.airlines || []).join(", ")} · ${stops(c)}${c.bag ? " · 🧳" : ""}` : "Waiting for checks in this period."}</div>
+        <div class="price"><span class="v">${eur(best && best.tracked_price)}</span><span class="l">${showDirect ? "best direct fare" : "best fare"}</span></div>
+        <div class="trip">${best ? `<b>${fmtD(best.outbound)} – ${fmtD(best.return)}</b><br>${(c.airlines || []).join(", ")} · ${stops(c)}${c.bag ? " · 🧳" : ""}` : showDirect ? "No direct flight found yet in this period." : "Waiting for checks in this period."}</div>
       </div>
-      <div class="fare direct">
+      ${showDirect ? "" : `<div class="fare direct">
         <div class="price"><span class="v">${eur(d && d.price)}</span><span class="l">direct</span></div>
         <div class="trip">${d ? `<b>${fmtD(bd.outbound)} – ${fmtD(bd.return)}</b><br>${(d.airlines || []).join(", ")}${d.bag ? " · 🧳" : ""}` : "No direct flight found yet."}</div>
-      </div>
+      </div>`}
     </div>
     <div class="chart"></div>
     <div class="foot">
@@ -333,7 +343,7 @@ function card(rt, store) {
           ${c && c.bag ? `<p class="kind">🧳 Checked bag probably extra on this fare (≈€${c.bag.fee_est_return} return, estimate).</p>` : ""}
           <h4>Recent checks</h4>
           <table><tr><th>Checked</th><th>Dates</th><th>Stay</th><th>Cheapest</th></tr>
-          ${all.slice(-8).reverse().map(h => `<tr><td>${fmtD(h.checked)}</td><td>${fmtD(h.outbound)}–${fmtD(h.return)}</td><td>${wk(stayDays(h))}</td><td>${eur(h.tracked_price)}${h.cheapest && h.cheapest.bag ? " 🧳" : ""}</td></tr>`).join("")}
+          ${all.slice(-8).reverse().map(h => `<tr><td>${fmtD(h.checked)}</td><td>${fmtD(h.outbound)}–${fmtD(h.return)}</td><td>${wk(stayDays(h))}</td><td>${h.tracked_price ? eur(h.tracked_price) : "no direct"}${h.cheapest && h.cheapest.bag ? " 🧳" : ""}</td></tr>`).join("")}
           </table>
         </div>
       </details>
@@ -341,6 +351,9 @@ function card(rt, store) {
     </div>`;
   el.querySelectorAll("[data-budget]").forEach(b => b.addEventListener("click", () => {
     budgetSel[key] = b.dataset.budget === "1"; el.replaceWith(card(rt, store));
+  }));
+  el.querySelectorAll("[data-direct]").forEach(b => b.addEventListener("click", () => {
+    directSel[key] = b.dataset.direct === "1"; el.replaceWith(card(rt, store));
   }));
   el.querySelectorAll("[data-stay]").forEach(b => b.addEventListener("click", () => {
     staySel[key] = +b.dataset.stay; el.replaceWith(card(rt, store));
@@ -358,7 +371,7 @@ function render(store) {
   const al = (store.alerts || []).filter(a => a.date >= new Date(Date.now() - 14*864e5).toISOString().slice(0,10)).slice(-3).reverse();
   $("#alerts").innerHTML = al.length ? `<div class="glass alerts">${al.map(a => `<div class="alert"><span class="dot"></span><span class="when">${fmtD(a.date)}</span><span style="flex:1">${a.text}</span>${a.link ? `<a href="${a.link}" target="_blank" rel="noopener">Open ↗</a>` : ""}</div>`).join("")}</div>` : "";
   const routes = (store.config && store.config.routes) || [];
-  routes.forEach(rt => $("#routes").appendChild(card(rt, store)));
+  routes.filter(rt => !rt.hidden).forEach(rt => $("#routes").appendChild(card(rt, store)));
 }
 
 // "Departing within" segmented control

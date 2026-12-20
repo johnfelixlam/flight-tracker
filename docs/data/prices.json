@@ -4120,7 +4120,7 @@
    "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhqkARIKMjAyNy0wNC0wMygBOgJaRzoCRDc6AlhKOgJGRDoCQUs6AlRSOgJKUToCR0s6Ak1NOgI2RToCTjA6AkJGOgJWSjoCNUo6AkZaOgJHOToCU0w6AkRKOgJVTzoCOUM6AklUOgJUVzoCN0M6AkxKOgJSUzoCQlg6AlpFOgJERDoCVlo6AkpUOgJXNjoCUEM6AkhCagcIARIDTVVDcgcIARIDU0dOGqQBEgoyMDI3LTA0LTE3KAE6AlpHOgJENzoCWEo6AkZEOgJBSzoCVFI6AkpROgJHSzoCTU06AjZFOgJOMDoCQkY6AlZKOgI1SjoCRlo6Akc5OgJTTDoCREo6AlVPOgI5QzoCSVQ6AlRXOgI3QzoCTEo6AlJTOgJCWDoCWkU6AkREOgJWWjoCSlQ6Alc2OgJQQzoCSEJqBwgBEgNTR05yBwgBEgNNVUNAAUgBcAGYAQE&tfu=EgIIAQ"
   }
  ],
- "updated": "2026-12-20T05:40+00:00",
+ "updated": "2026-12-20T17:58+00:00",
  "config": {
   "currency": "EUR",
   "trip_length_days": 14,
@@ -4169,6 +4169,8 @@
    {
     "from": "MUC",
     "to": "SGN",
+    "direct_toggle": true,
+    "direct_route": "MUC-SGN-DIRECT",
     "label": "Munich → Ho Chi Minh City",
     "every_days": 2
    },
@@ -4186,6 +4188,24 @@
      90
     ],
     "every_days": 2
+   },
+   {
+    "from": "MUC",
+    "to": "SGN",
+    "key": "MUC-SGN-DIRECT",
+    "label": "Munich → Ho Chi Minh City (direct)",
+    "hidden": true,
+    "nonstop": true,
+    "weekdays": [
+     1,
+     6
+    ],
+    "trip_days": [
+     13,
+     13
+    ],
+    "every_days": 3,
+    "note": "Vietnam Airlines VN32/VN31 is the only nonstop: out of Munich Tuesdays and Sundays, back Mondays and Saturdays (winter 2026-27), so the stay is 13 days. Feeds the Direct only view of MUC-SGN."
    }
   ]
  }

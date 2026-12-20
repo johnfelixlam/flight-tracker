@@ -62,7 +62,14 @@ def pick_outbound(today: dt.date, n: int, route_idx: int, route: dict) -> dt.dat
     span = hi - lo
     # Each run moves 37 days on (mod span); 37 is coprime with these spans, so every day gets visited.
     offset = lo + (n * 37 + route_idx * 11) % span
-    return today + dt.timedelta(days=offset)
+    day = today + dt.timedelta(days=offset)
+    # "weekdays" (0 = Monday): only days the route actually flies; alternate between them run by run.
+    if route.get("weekdays"):
+        want = route["weekdays"][n % len(route["weekdays"])]
+        step = 1 if offset + 6 <= hi else -1
+        while day.weekday() != want:
+            day += dt.timedelta(days=step)
+    return day
 
 
 def trip_length(route, n: int, route_idx: int) -> int:
@@ -100,11 +107,11 @@ def search(route, outbound: dt.date, ret: dt.date) -> dict:
         "hl": "en",
         "adults": CONFIG["adults"],
         "travel_class": CLASS_CODES[CONFIG["travel_class"]],
-        "stops": CONFIG["max_stops"] + 1,  # SerpApi: 1 = nonstop, 2 = max 1 stop
+        "stops": 1 if route.get("nonstop") else CONFIG["max_stops"] + 1,  # SerpApi: 1 = nonstop, 2 = max 1 stop
         "api_key": key,
     }
     # "budget_toggle" routes search everything; budget airlines are split off afterwards.
-    if not route.get("allow_budget") and not route.get("budget_toggle") and CONFIG.get("budget_airlines"):
+    if not route.get("allow_budget") and not route.get("budget_toggle") and not route.get("nonstop") and CONFIG.get("budget_airlines"):
         params["exclude_airlines"] = ",".join(CONFIG["budget_airlines"]["codes"])
     url = "https://serpapi.com/search.json?" + urllib.parse.urlencode(params)
     with urllib.request.urlopen(url, timeout=90) as r:
