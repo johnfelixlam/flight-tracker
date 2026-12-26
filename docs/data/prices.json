@@ -1517,6 +1517,136 @@
     "options_found": 11,
     "with_budget": null,
     "error": null
+   },
+   {
+    "checked": "2026-12-26",
+    "outbound": "2027-02-08",
+    "return": "2027-02-22",
+    "tracked_price": 583,
+    "cheapest": {
+     "price": 583,
+     "airlines": [
+      "XiamenAir"
+     ],
+     "stops": 1,
+     "via": [
+      "XMN"
+     ],
+     "duration_min": 1370,
+     "depart": "2027-02-08 20:00",
+     "flight_numbers": [
+      "MF 812",
+      "MF 843"
+     ],
+     "bag": null
+    },
+    "top": [
+     {
+      "price": 583,
+      "airlines": [
+       "XiamenAir"
+      ],
+      "stops": 1,
+      "via": [
+       "XMN"
+      ],
+      "duration_min": 1370,
+      "depart": "2027-02-08 20:00",
+      "flight_numbers": [
+       "MF 812",
+       "MF 843"
+      ],
+      "bag": null
+     },
+     {
+      "price": 597,
+      "airlines": [
+       "XiamenAir"
+      ],
+      "stops": 1,
+      "via": [
+       "XMN"
+      ],
+      "duration_min": 1005,
+      "depart": "2027-02-08 20:00",
+      "flight_numbers": [
+       "MF 812",
+       "MF 869"
+      ],
+      "bag": null
+     },
+     {
+      "price": 683,
+      "airlines": [
+       "China Eastern"
+      ],
+      "stops": 1,
+      "via": [
+       "PVG"
+      ],
+      "duration_min": 1375,
+      "depart": "2027-02-08 20:00",
+      "flight_numbers": [
+       "MU 772",
+       "MU 547"
+      ],
+      "bag": null
+     },
+     {
+      "price": 720,
+      "airlines": [
+       "Oman Air"
+      ],
+      "stops": 1,
+      "via": [
+       "MCT"
+      ],
+      "duration_min": 1725,
+      "depart": "2027-02-08 20:00",
+      "flight_numbers": [
+       "WY 172",
+       "WY 817"
+      ],
+      "bag": null
+     },
+     {
+      "price": 751,
+      "airlines": [
+       "Oman Air"
+      ],
+      "stops": 1,
+      "via": [
+       "MCT"
+      ],
+      "duration_min": 915,
+      "depart": "2027-02-08 20:00",
+      "flight_numbers": [
+       "WY 172",
+       "WY 815"
+      ],
+      "bag": null
+     }
+    ],
+    "direct": {
+     "price": 847,
+     "airlines": [
+      "THAI"
+     ],
+     "stops": 0,
+     "via": [],
+     "duration_min": 665,
+     "depart": "2027-02-08 14:20",
+     "flight_numbers": [
+      "TG 937"
+     ],
+     "bag": null
+    },
+    "price_level": null,
+    "typical_range": null,
+    "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhqkARIKMjAyNy0wMi0wOCgBOgJaRzoCRDc6AlhKOgJGRDoCQUs6AlRSOgJKUToCR0s6Ak1NOgI2RToCTjA6AkJGOgJWSjoCNUo6AkZaOgJHOToCU0w6AkRKOgJVTzoCOUM6AklUOgJUVzoCN0M6AkxKOgJSUzoCQlg6AlpFOgJERDoCVlo6AkpUOgJXNjoCUEM6AkhCagcIARIDQU1TcgcIARIDQktLGqQBEgoyMDI3LTAyLTIyKAE6AlpHOgJENzoCWEo6AkZEOgJBSzoCVFI6AkpROgJHSzoCTU06AjZFOgJOMDoCQkY6AlZKOgI1SjoCRlo6Akc5OgJTTDoCREo6AlVPOgI5QzoCSVQ6AlRXOgI3QzoCTEo6AlJTOgJCWDoCWkU6AkREOgJWWjoCSlQ6Alc2OgJQQzoCSEJqBwgBEgNCS0tyBwgBEgNBTVNAAUgBcAGYAQE&tfu=EgIIAQ",
+    "options_found": 11,
+    "with_budget": null,
+    "error": null
    }
   ],
   "MUC-BKK": [
@@ -2998,6 +3128,137 @@
     "options_found": 10,
     "with_budget": null,
     "error": null
+   },
+   {
+    "checked": "2026-12-26",
+    "outbound": "2027-03-28",
+    "return": "2027-04-25",
+    "tracked_price": 688,
+    "cheapest": {
+     "price": 688,
+     "airlines": [
+      "Emirates"
+     ],
+     "stops": 1,
+     "via": [
+      "DXB"
+     ],
+     "duration_min": 935,
+     "depart": "2027-03-28 15:40",
+     "flight_numbers": [
+      "EK 50",
+      "EK 384"
+     ],
+     "bag": null
+    },
+    "top": [
+     {
+      "price": 688,
+      "airlines": [
+       "Emirates"
+      ],
+      "stops": 1,
+      "via": [
+       "DXB"
+      ],
+      "duration_min": 935,
+      "depart": "2027-03-28 15:40",
+      "flight_numbers": [
+       "EK 50",
+       "EK 384"
+      ],
+      "bag": null
+     },
+     {
+      "price": 688,
+      "airlines": [
+       "Emirates"
+      ],
+      "stops": 1,
+      "via": [
+       "DXB"
+      ],
+      "duration_min": 890,
+      "depart": "2027-03-28 22:30",
+      "flight_numbers": [
+       "EK 52",
+       "EK 370"
+      ],
+      "bag": null
+     },
+     {
+      "price": 706,
+      "airlines": [
+       "Etihad"
+      ],
+      "stops": 1,
+      "via": [
+       "AUH"
+      ],
+      "duration_min": 880,
+      "depart": "2027-03-28 22:30",
+      "flight_numbers": [
+       "EY 128",
+       "EY 406"
+      ],
+      "bag": null
+     },
+     {
+      "price": 715,
+      "airlines": [
+       "Etihad"
+      ],
+      "stops": 1,
+      "via": [
+       "AUH"
+      ],
+      "duration_min": 860,
+      "depart": "2027-03-28 11:25",
+      "flight_numbers": [
+       "EY 126",
+       "EY 402"
+      ],
+      "bag": null
+     },
+     {
+      "price": 715,
+      "airlines": [
+       "Condor",
+       "Etihad"
+      ],
+      "stops": 1,
+      "via": [
+       "AUH"
+      ],
+      "duration_min": 890,
+      "depart": "2027-03-28 11:25",
+      "flight_numbers": [
+       "EY 126",
+       "DE 2548"
+      ],
+      "bag": null
+     }
+    ],
+    "direct": {
+     "price": 1006,
+     "airlines": [
+      "Lufthansa"
+     ],
+     "stops": 0,
+     "via": [],
+     "duration_min": 630,
+     "depart": "2027-03-28 22:20",
+     "flight_numbers": [
+      "LH 772"
+     ],
+     "bag": null
+    },
+    "price_level": null,
+    "typical_range": null,
+    "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhqkARIKMjAyNy0wMy0yOCgBOgJaRzoCRDc6AlhKOgJGRDoCQUs6AlRSOgJKUToCR0s6Ak1NOgI2RToCTjA6AkJGOgJWSjoCNUo6AkZaOgJHOToCU0w6AkRKOgJVTzoCOUM6AklUOgJUVzoCN0M6AkxKOgJSUzoCQlg6AlpFOgJERDoCVlo6AkpUOgJXNjoCUEM6AkhCagcIARIDTVVDcgcIARIDQktLGqQBEgoyMDI3LTA0LTI1KAE6AlpHOgJENzoCWEo6AkZEOgJBSzoCVFI6AkpROgJHSzoCTU06AjZFOgJOMDoCQkY6AlZKOgI1SjoCRlo6Akc5OgJTTDoCREo6AlVPOgI5QzoCSVQ6AlRXOgI3QzoCTEo6AlJTOgJCWDoCWkU6AkREOgJWWjoCSlQ6Alc2OgJQQzoCSEJqBwgBEgNCS0tyBwgBEgNNVUNAAUgBcAGYAQE&tfu=EgIIAQ",
+    "options_found": 9,
+    "with_budget": null,
+    "error": null
    }
   ],
   "AMS-SGN": [
@@ -3723,6 +3984,123 @@
     "typical_range": null,
     "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhqkARIKMjAyNy0wMi0xMSgBOgJaRzoCRDc6AlhKOgJGRDoCQUs6AlRSOgJKUToCR0s6Ak1NOgI2RToCTjA6AkJGOgJWSjoCNUo6AkZaOgJHOToCU0w6AkRKOgJVTzoCOUM6AklUOgJUVzoCN0M6AkxKOgJSUzoCQlg6AlpFOgJERDoCVlo6AkpUOgJXNjoCUEM6AkhCagcIARIDTVVDcgcIARIDU0dOGqQBEgoyMDI3LTAyLTI1KAE6AlpHOgJENzoCWEo6AkZEOgJBSzoCVFI6AkpROgJHSzoCTU06AjZFOgJOMDoCQkY6AlZKOgI1SjoCRlo6Akc5OgJTTDoCREo6AlVPOgI5QzoCSVQ6AlRXOgI3QzoCTEo6AlJTOgJCWDoCWkU6AkREOgJWWjoCSlQ6Alc2OgJQQzoCSEJqBwgBEgNTR05yBwgBEgNNVUNAAUgBcAGYAQE&tfu=EgIIAQ",
     "options_found": 15,
+    "with_budget": null,
+    "error": null
+   },
+   {
+    "checked": "2026-12-26",
+    "outbound": "2027-03-22",
+    "return": "2027-04-05",
+    "tracked_price": 956,
+    "cheapest": {
+     "price": 956,
+     "airlines": [
+      "Air China"
+     ],
+     "stops": 1,
+     "via": [
+      "PEK"
+     ],
+     "duration_min": 1840,
+     "depart": "2027-03-22 12:30",
+     "flight_numbers": [
+      "CA 962",
+      "CA 903"
+     ],
+     "bag": null
+    },
+    "top": [
+     {
+      "price": 956,
+      "airlines": [
+       "Air China"
+      ],
+      "stops": 1,
+      "via": [
+       "PEK"
+      ],
+      "duration_min": 1840,
+      "depart": "2027-03-22 12:30",
+      "flight_numbers": [
+       "CA 962",
+       "CA 903"
+      ],
+      "bag": null
+     },
+     {
+      "price": 1031,
+      "airlines": [
+       "Singapore Airlines"
+      ],
+      "stops": 1,
+      "via": [
+       "SIN"
+      ],
+      "duration_min": 1265,
+      "depart": "2027-03-22 12:00",
+      "flight_numbers": [
+       "SQ 327",
+       "SQ 184"
+      ],
+      "bag": null
+     },
+     {
+      "price": 1071,
+      "airlines": [
+       "Qatar Airways"
+      ],
+      "stops": 1,
+      "via": [
+       "DOH"
+      ],
+      "duration_min": 2030,
+      "depart": "2027-03-22 15:25",
+      "flight_numbers": [
+       "QR 58",
+       "QR 974"
+      ],
+      "bag": null
+     },
+     {
+      "price": 1097,
+      "airlines": [
+       "Cathay Pacific"
+      ],
+      "stops": 1,
+      "via": [
+       "HKG"
+      ],
+      "duration_min": 995,
+      "depart": "2027-03-22 12:00",
+      "flight_numbers": [
+       "CX 300",
+       "CX 767"
+      ],
+      "bag": null
+     },
+     {
+      "price": 1162,
+      "airlines": [
+       "Emirates"
+      ],
+      "stops": 1,
+      "via": [
+       "DXB"
+      ],
+      "duration_min": 970,
+      "depart": "2027-03-22 21:25",
+      "flight_numbers": [
+       "EK 52",
+       "EK 392"
+      ],
+      "bag": null
+     }
+    ],
+    "direct": null,
+    "price_level": null,
+    "typical_range": null,
+    "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhqkARIKMjAyNy0wMy0yMigBOgJaRzoCRDc6AlhKOgJGRDoCQUs6AlRSOgJKUToCR0s6Ak1NOgI2RToCTjA6AkJGOgJWSjoCNUo6AkZaOgJHOToCU0w6AkRKOgJVTzoCOUM6AklUOgJUVzoCN0M6AkxKOgJSUzoCQlg6AlpFOgJERDoCVlo6AkpUOgJXNjoCUEM6AkhCagcIARIDTVVDcgcIARIDU0dOGqQBEgoyMDI3LTA0LTA1KAE6AlpHOgJENzoCWEo6AkZEOgJBSzoCVFI6AkpROgJHSzoCTU06AjZFOgJOMDoCQkY6AlZKOgI1SjoCRlo6Akc5OgJTTDoCREo6AlVPOgI5QzoCSVQ6AlRXOgI3QzoCTEo6AlJTOgJCWDoCWkU6AkREOgJWWjoCSlQ6Alc2OgJQQzoCSEJqBwgBEgNTR05yBwgBEgNNVUNAAUgBcAGYAQE&tfu=EgIIAQ",
+    "options_found": 12,
     "with_budget": null,
     "error": null
    }
@@ -6999,6 +7377,137 @@
     "options_found": 12,
     "with_budget": null,
     "error": null
+   },
+   {
+    "checked": "2026-12-26",
+    "outbound": "2027-01-22",
+    "return": "2027-02-05",
+    "tracked_price": 874,
+    "cheapest": {
+     "price": 874,
+     "airlines": [
+      "China Eastern"
+     ],
+     "stops": 1,
+     "via": [
+      "PVG"
+     ],
+     "duration_min": 1015,
+     "depart": "2027-01-22 20:00",
+     "flight_numbers": [
+      "MU 772",
+      "MU 271"
+     ],
+     "bag": null
+    },
+    "top": [
+     {
+      "price": 874,
+      "airlines": [
+       "China Eastern"
+      ],
+      "stops": 1,
+      "via": [
+       "PVG"
+      ],
+      "duration_min": 1015,
+      "depart": "2027-01-22 20:00",
+      "flight_numbers": [
+       "MU 772",
+       "MU 271"
+      ],
+      "bag": null
+     },
+     {
+      "price": 924,
+      "airlines": [
+       "British Airways"
+      ],
+      "stops": 1,
+      "via": [
+       "LHR"
+      ],
+      "duration_min": 995,
+      "depart": "2027-01-22 07:00",
+      "flight_numbers": [
+       "BA 449",
+       "BA 7"
+      ],
+      "bag": null
+     },
+     {
+      "price": 924,
+      "airlines": [
+       "British Airways"
+      ],
+      "stops": 1,
+      "via": [
+       "LHR"
+      ],
+      "duration_min": 1700,
+      "depart": "2027-01-22 19:15",
+      "flight_numbers": [
+       "BA 445",
+       "BA 7"
+      ],
+      "bag": null
+     },
+     {
+      "price": 960,
+      "airlines": [
+       "Scandinavian Airlines"
+      ],
+      "stops": 1,
+      "via": [
+       "CPH"
+      ],
+      "duration_min": 1650,
+      "depart": "2027-01-22 20:25",
+      "flight_numbers": [
+       "SK 554",
+       "SK 983"
+      ],
+      "bag": null
+     },
+     {
+      "price": 974,
+      "airlines": [
+       "Finnair",
+       "JAL"
+      ],
+      "stops": 1,
+      "via": [
+       "HEL"
+      ],
+      "duration_min": 1145,
+      "depart": "2027-01-22 11:20",
+      "flight_numbers": [
+       "AY 1302",
+       "JL 48"
+      ],
+      "bag": null
+     }
+    ],
+    "direct": {
+     "price": 1443,
+     "airlines": [
+      "KLM"
+     ],
+     "stops": 0,
+     "via": [],
+     "duration_min": 810,
+     "depart": "2027-01-22 14:15",
+     "flight_numbers": [
+      "KL 861"
+     ],
+     "bag": null
+    },
+    "price_level": null,
+    "typical_range": null,
+    "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhqtARIKMjAyNy0wMS0yMigBOgJaRzoCRDc6AlhKOgJGRDoCQUs6AlRSOgJKUToCR0s6Ak1NOgI2RToCTjA6AkJGOgJWSjoCNUo6AkZaOgJHOToCU0w6AkRKOgJVTzoCOUM6AklUOgJUVzoCN0M6AkxKOgJSUzoCQlg6AlpFOgJERDoCVlo6AkpUOgJXNjoCUEM6AkhCagcIARIDQU1TcgcIARIDSE5EcgcIARIDTlJUGq0BEgoyMDI3LTAyLTA1KAE6AlpHOgJENzoCWEo6AkZEOgJBSzoCVFI6AkpROgJHSzoCTU06AjZFOgJOMDoCQkY6AlZKOgI1SjoCRlo6Akc5OgJTTDoCREo6AlVPOgI5QzoCSVQ6AlRXOgI3QzoCTEo6AlJTOgJCWDoCWkU6AkREOgJWWjoCSlQ6Alc2OgJQQzoCSEJqBwgBEgNITkRqBwgBEgNOUlRyBwgBEgNBTVNAAUgBcAGYAQE&tfu=EgIIAQ",
+    "options_found": 11,
+    "with_budget": null,
+    "error": null
    }
   ],
   "MUC-SGN-DIRECT": [
@@ -7194,9 +7703,15 @@
    "route": "BKK-TYO",
    "text": "Bangkok → Tokyo (Haneda/Narita): EUR 428 return (2027-02-21 to 2027-03-07, 14 days), 11.2% below the 30-day average of EUR 482. China Eastern, Shanghai Airlines, 1 stop via PVG.",
    "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhopEgoyMDI3LTAyLTIxKAFqBwgBEgNCS0tyBwgBEgNITkRyBwgBEgNOUlQaKRIKMjAyNy0wMy0wNygBagcIARIDSE5EagcIARIDTlJUcgcIARIDQktLQAFIAXABmAEB&tfu=EgIIAQ"
+  },
+  {
+   "date": "2026-12-26",
+   "route": "AMS-BKK",
+   "text": "Amsterdam → Bangkok: EUR 583 return (2027-02-08 to 2027-02-22, 14 days), 18.2% below the 30-day average of EUR 713. XiamenAir, 1 stop via XMN. Lowest seen so far.",
+   "link": "https://www.google.com/travel/flights?hl=en&gl=nl&curr=EUR&tfs=CBwQAhqkARIKMjAyNy0wMi0wOCgBOgJaRzoCRDc6AlhKOgJGRDoCQUs6AlRSOgJKUToCR0s6Ak1NOgI2RToCTjA6AkJGOgJWSjoCNUo6AkZaOgJHOToCU0w6AkRKOgJVTzoCOUM6AklUOgJUVzoCN0M6AkxKOgJSUzoCQlg6AlpFOgJERDoCVlo6AkpUOgJXNjoCUEM6AkhCagcIARIDQU1TcgcIARIDQktLGqQBEgoyMDI3LTAyLTIyKAE6AlpHOgJENzoCWEo6AkZEOgJBSzoCVFI6AkpROgJHSzoCTU06AjZFOgJOMDoCQkY6AlZKOgI1SjoCRlo6Akc5OgJTTDoCREo6AlVPOgI5QzoCSVQ6AlRXOgI3QzoCTEo6AlJTOgJCWDoCWkU6AkREOgJWWjoCSlQ6Alc2OgJQQzoCSEJqBwgBEgNCS0tyBwgBEgNBTVNAAUgBcAGYAQE&tfu=EgIIAQ"
   }
  ],
- "updated": "2026-12-25T05:57+00:00",
+ "updated": "2026-12-26T05:45+00:00",
  "config": {
   "currency": "EUR",
   "trip_length_days": 14,
